@@ -1,0 +1,21 @@
+{
+  "name": "dyvylo-lab8",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DYVYLO — Lab 8: component testing with Cypress and code coverage",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace server",
+    "dev:client": "npm run dev --workspace client",
+    "dev": "node scripts/dev.js",
+    "build": "npm run build --workspace client",
+    "start": "npm run start --workspace server",
+    "test": "npm run test:component --workspace client",
+    "test:component": "npm run test:component --workspace client",
+    "coverage": "npm run coverage --workspace client",
+    "coverage:check": "npm run coverage:check --workspace client"
+  }
+}
