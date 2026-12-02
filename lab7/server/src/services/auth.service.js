@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { db } from "../db/index.js";
+import { query, queryOne, withTransaction } from "../db/index.js";
 import { config } from "../config.js";
 import { ApiError } from "../utils/ApiError.js";
 import {
@@ -27,8 +27,8 @@ function signToken(user) {
   );
 }
 
-export function getUserById(userId) {
-  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+export async function getUserById(userId) {
+  const user = await queryOne("SELECT * FROM `users` WHERE `id` = ?", [userId]);
 
   if (!user) throw new ApiError(404, "Користувача не знайдено");
 
@@ -40,7 +40,10 @@ export async function register(payload) {
   const email = requiredEmail(payload?.email);
   const password = requiredPassword(payload?.password);
 
-  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+  const existing = await queryOne(
+    "SELECT `id` FROM `users` WHERE `email` = ?",
+    [email],
+  );
 
   if (existing) {
     throw new ApiError(409, "Користувач з такою поштою вже існує", {
@@ -56,10 +59,11 @@ export async function register(payload) {
     created_at: new Date().toISOString(),
   };
 
-  db.prepare(`
-    INSERT INTO users (id, name, email, password_hash, created_at)
-    VALUES (@id, @name, @email, @password_hash, @created_at)
-  `).run(user);
+  await query(
+    `INSERT INTO \`users\` (\`id\`, \`name\`, \`email\`, \`password_hash\`, \`created_at\`)
+     VALUES (:id, :name, :email, :password_hash, :created_at)`,
+    user,
+  );
 
   return {
     token: signToken(user),
@@ -75,7 +79,7 @@ export async function login(payload) {
     throw new ApiError(400, "Вкажіть пароль", { password: "Пароль є обов'язковим" });
   }
 
-  const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+  const user = await queryOne("SELECT * FROM `users` WHERE `email` = ?", [email]);
 
   if (!user || !(await bcrypt.compare(password, user.password_hash))) {
     throw new ApiError(401, "Невірна електронна пошта або пароль");
@@ -93,9 +97,9 @@ function hashResetToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
-export function forgotPassword(payload) {
+export async function forgotPassword(payload) {
   const email = requiredEmail(payload?.email);
-  const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+  const user = await queryOne("SELECT * FROM `users` WHERE `email` = ?", [email]);
 
   if (!user) {
     throw new ApiError(404, "Користувача з такою поштою не знайдено", {
@@ -108,18 +112,27 @@ export function forgotPassword(payload) {
   const expiresAt = new Date(now.getTime() + RESET_TOKEN_TTL_MS).toISOString();
 
   // Remove expired and previous tokens, so only one reset link stays active.
-  db.prepare("DELETE FROM password_resets WHERE expires_at <= ?").run(now.toISOString());
-  db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(user.id);
-  db.prepare(`
-    INSERT INTO password_resets (id, user_id, token_hash, expires_at, created_at)
-    VALUES (?, ?, ?, ?, ?)
-  `).run(
-    crypto.randomUUID(),
-    user.id,
-    hashResetToken(resetToken),
-    expiresAt,
-    now.toISOString(),
-  );
+  await withTransaction(async (connection) => {
+    await connection.query(
+      "DELETE FROM `password_resets` WHERE `expires_at` <= ?",
+      [now.toISOString()],
+    );
+    await connection.query(
+      "DELETE FROM `password_resets` WHERE `user_id` = ?",
+      [user.id],
+    );
+    await connection.query(
+      `INSERT INTO \`password_resets\` (\`id\`, \`user_id\`, \`token_hash\`, \`expires_at\`, \`created_at\`)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        crypto.randomUUID(),
+        user.id,
+        hashResetToken(resetToken),
+        expiresAt,
+        now.toISOString(),
+      ],
+    );
+  });
 
   return {
     message: "Токен відновлення створено. Він діє 15 хвилин.",
@@ -132,13 +145,14 @@ export async function resetPassword(payload) {
   const token = requiredString(payload?.token, "token", { min: 32, max: 256 });
   const newPassword = requiredPassword(payload?.newPassword, "newPassword");
 
-  const reset = db
-    .prepare("SELECT * FROM password_resets WHERE token_hash = ?")
-    .get(hashResetToken(token));
+  const reset = await queryOne(
+    "SELECT * FROM `password_resets` WHERE `token_hash` = ?",
+    [hashResetToken(token)],
+  );
 
   if (!reset || new Date(reset.expires_at).getTime() <= Date.now()) {
     if (reset) {
-      db.prepare("DELETE FROM password_resets WHERE id = ?").run(reset.id);
+      await query("DELETE FROM `password_resets` WHERE `id` = ?", [reset.id]);
     }
 
     throw new ApiError(400, "Токен недійсний або прострочений", {
@@ -146,21 +160,26 @@ export async function resetPassword(payload) {
     });
   }
 
-  getUserById(reset.user_id);
+  await getUserById(reset.user_id);
 
   const passwordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
 
-  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(
-    passwordHash,
-    reset.user_id,
-  );
-  db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(reset.user_id);
+  await withTransaction(async (connection) => {
+    await connection.query(
+      "UPDATE `users` SET `password_hash` = ? WHERE `id` = ?",
+      [passwordHash, reset.user_id],
+    );
+    await connection.query(
+      "DELETE FROM `password_resets` WHERE `user_id` = ?",
+      [reset.user_id],
+    );
+  });
 
   return { ok: true };
 }
 
-export function me(userId) {
+export async function me(userId) {
   return {
-    user: toPublicUser(getUserById(userId)),
+    user: toPublicUser(await getUserById(userId)),
   };
 }
