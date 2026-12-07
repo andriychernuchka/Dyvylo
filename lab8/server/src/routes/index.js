@@ -9,7 +9,7 @@ import { mirrorsRoutes } from "./mirrors.routes.js";
 export const apiRoutes = Router();
 
 apiRoutes.get("/health", (_req, res) => {
-  res.json({ status: "ok", service: "dyvylo-lab7-api" });
+  res.json({ status: "ok", service: "dyvylo-lab8-api" });
 });
 
 apiRoutes.use("/auth", authRoutes);

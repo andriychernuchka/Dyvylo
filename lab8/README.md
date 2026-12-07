@@ -15,7 +15,7 @@
 | Монтування компонентів | `@cypress/react` 10 |
 | Збір покриття | `vite-plugin-istanbul`, `@cypress/code-coverage` |
 | Звіт покриття | `nyc` (istanbul) |
-| Сервер | Node.js + Express, SQLite (як у попередніх лабораторних) |
+| Сервер | Node.js + Express, MySQL 8 (`mysql2/promise`) |
 
 ## Структура проєкту
 
@@ -52,6 +52,8 @@ lab8/
 
 ```bash
 # з кореня lab8
+brew services start mysql          # або інший спосіб запуску MySQL 8
+cp server/.env.example server/.env # за потреби відредагуйте доступ до MySQL (MYSQL_*)
 npm install
 
 # запуск застосунку (сервер + клієнт)
@@ -71,6 +73,14 @@ npm run coverage:check
 ```
 
 Звіт у форматі HTML з'являється у `client/coverage/index.html`, машинний звіт — `client/coverage/lcov.info`.
+
+## База даних
+
+Сервер використовує MySQL 8 через пул з'єднань `mysql2/promise`. Параметри підключення
+зчитуються зі `server/.env` (`MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`,
+`MYSQL_DATABASE`, `MYSQL_CONNECTION_LIMIT`). Під час старту застосунок створює базу
+`dyvylo_lab8`, якщо її ще немає, виконує `CREATE TABLE IF NOT EXISTS` для восьми таблиць
+і ідемпотентно наповнює каталог та демо-користувача `operator@dyvylo.net` / `demo`.
 
 ## Що тестується
 

@@ -1,19 +1,19 @@
-import { db } from "../db/index.js";
+import { query, queryOne } from "../db/index.js";
 import { ApiError } from "../utils/ApiError.js";
 import { requiredNumber, requiredString } from "../utils/validate.js";
 import { getTitleRow, rowToTitle } from "./titles.service.js";
 
-function mapProgress(row) {
+async function mapProgress(row) {
   if (!row) return null;
 
-  const title = getTitleRow(row.title_id);
+  const title = await getTitleRow(row.title_id);
 
   if (!title) return null;
 
   const episode = row.episode_id
-    ? db.prepare("SELECT * FROM episodes WHERE id = ? AND title_id = ?").get(
-      row.episode_id,
-      row.title_id,
+    ? await queryOne(
+      "SELECT * FROM `episodes` WHERE `id` = ? AND `title_id` = ?",
+      [row.episode_id, row.title_id],
     )
     : null;
 
@@ -44,36 +44,39 @@ function mapProgress(row) {
   };
 }
 
-export function listProgress(userId, { limit = 20 } = {}) {
+export async function listProgress(userId, { limit = 20 } = {}) {
   const safeLimit = Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 20));
 
-  const rows = db.prepare(`
-    SELECT * FROM watch_progress
-    WHERE user_id = ?
-    ORDER BY updated_at DESC
-    LIMIT ?
-  `).all(userId, safeLimit);
+  const rows = await query(
+    `SELECT * FROM \`watch_progress\`
+     WHERE \`user_id\` = ?
+     ORDER BY \`updated_at\` DESC
+     LIMIT ?`,
+    [userId, safeLimit],
+  );
 
-  return rows.map(mapProgress).filter(Boolean);
+  const mapped = await Promise.all(rows.map(mapProgress));
+
+  return mapped.filter(Boolean);
 }
 
-export function getProgress(userId, titleId, episodeId) {
+export async function getProgress(userId, titleId, episodeId) {
   const params = [userId, titleId];
-  let sql = "SELECT * FROM watch_progress WHERE user_id = ? AND title_id = ?";
+  let sql = "SELECT * FROM `watch_progress` WHERE `user_id` = ? AND `title_id` = ?";
 
   if (episodeId !== undefined && episodeId !== null && episodeId !== "") {
-    sql += " AND episode_id = ?";
+    sql += " AND `episode_id` = ?";
     params.push(episodeId);
   }
 
-  sql += " ORDER BY updated_at DESC LIMIT 1";
+  sql += " ORDER BY `updated_at` DESC LIMIT 1";
 
-  return mapProgress(db.prepare(sql).get(...params));
+  return mapProgress(await queryOne(sql, params));
 }
 
-export function saveProgress(userId, payload) {
+export async function saveProgress(userId, payload) {
   const titleId = requiredString(payload?.titleId, "titleId", { min: 1, max: 120 });
-  const title = getTitleRow(titleId);
+  const title = await getTitleRow(titleId);
 
   if (!title) throw new ApiError(404, "Тайтл не знайдено");
 
@@ -82,9 +85,10 @@ export function saveProgress(userId, payload) {
     : "";
 
   if (episodeId) {
-    const episode = db
-      .prepare("SELECT id FROM episodes WHERE id = ? AND title_id = ?")
-      .get(episodeId, titleId);
+    const episode = await queryOne(
+      "SELECT `id` FROM `episodes` WHERE `id` = ? AND `title_id` = ?",
+      [episodeId, titleId],
+    );
 
     if (!episode) throw new ApiError(404, "Епізод не знайдено");
   }
@@ -107,32 +111,34 @@ export function saveProgress(userId, payload) {
   const completed = payload?.completed === true
     || (durationSec > 0 && positionSec >= durationSec * 0.95);
 
-  db.prepare(`
-    INSERT INTO watch_progress (
-      user_id, title_id, episode_id, position_sec, duration_sec, completed, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT (user_id, title_id, episode_id) DO UPDATE SET
-      position_sec = excluded.position_sec,
-      duration_sec = excluded.duration_sec,
-      completed = excluded.completed,
-      updated_at = excluded.updated_at
-  `).run(
-    userId,
-    titleId,
-    episodeId,
-    positionSec,
-    durationSec,
-    completed ? 1 : 0,
-    new Date().toISOString(),
+  await query(
+    `INSERT INTO \`watch_progress\` (
+      \`user_id\`, \`title_id\`, \`episode_id\`,
+      \`position_sec\`, \`duration_sec\`, \`completed\`, \`updated_at\`
+    ) VALUES (?, ?, ?, ?, ?, ?, ?) AS \`new\`
+    ON DUPLICATE KEY UPDATE
+      \`position_sec\` = \`new\`.\`position_sec\`,
+      \`duration_sec\` = \`new\`.\`duration_sec\`,
+      \`completed\` = \`new\`.\`completed\`,
+      \`updated_at\` = \`new\`.\`updated_at\``,
+    [
+      userId,
+      titleId,
+      episodeId,
+      positionSec,
+      durationSec,
+      completed ? 1 : 0,
+      new Date().toISOString(),
+    ],
   );
 
   return getProgress(userId, titleId, episodeId || undefined);
 }
 
-export function deleteProgress(userId, titleId) {
-  db.prepare("DELETE FROM watch_progress WHERE user_id = ? AND title_id = ?").run(
-    userId,
-    titleId,
+export async function deleteProgress(userId, titleId) {
+  await query(
+    "DELETE FROM `watch_progress` WHERE `user_id` = ? AND `title_id` = ?",
+    [userId, titleId],
   );
 
   return { ok: true };

@@ -1,19 +1,20 @@
+import { asyncHandler } from "../utils/asyncHandler.js";
 import * as mirrorsService from "../services/mirrors.service.js";
 
-export function list(_req, res) {
-  res.json(mirrorsService.listMirrors());
-}
+export const list = asyncHandler(async (_req, res) => {
+  res.json(await mirrorsService.listMirrors());
+});
 
-export function getSelection(req, res) {
-  res.json(mirrorsService.getSelection(req.user.id, req.params.titleId));
-}
+export const getSelection = asyncHandler(async (req, res) => {
+  res.json(await mirrorsService.getSelection(req.user.id, req.params.titleId));
+});
 
-export function setSelection(req, res) {
+export const setSelection = asyncHandler(async (req, res) => {
   res.json(
-    mirrorsService.setSelection(
+    await mirrorsService.setSelection(
       req.user.id,
       req.params.titleId,
       req.body,
     ),
   );
-}
+});

@@ -1,15 +1,21 @@
+import { asyncHandler } from "../utils/asyncHandler.js";
 import * as titlesService from "../services/titles.service.js";
 
-export function list(req, res) {
-  res.json(titlesService.listTitles(req.query));
-}
+export const list = asyncHandler(async (req, res) => {
+  res.json(await titlesService.listTitles(req.query));
+});
 
-export function getOne(req, res) {
+export const getOne = asyncHandler(async (req, res) => {
   res.json(
-    titlesService.getTitleWithEpisodes(req.params.id, req.user?.id || null),
+    await titlesService.getTitleWithEpisodes(
+      req.params.id,
+      req.user?.id || null,
+    ),
   );
-}
+});
 
-export function getEpisodes(req, res) {
-  res.json(titlesService.getEpisodes(req.params.id, req.user?.id || null));
-}
+export const getEpisodes = asyncHandler(async (req, res) => {
+  res.json(
+    await titlesService.getEpisodes(req.params.id, req.user?.id || null),
+  );
+});

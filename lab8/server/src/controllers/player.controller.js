@@ -1,23 +1,24 @@
+import { asyncHandler } from "../utils/asyncHandler.js";
 import * as playerService from "../services/player.service.js";
 
-export function list(req, res) {
-  res.json(playerService.listProgress(req.user.id, req.query));
-}
+export const list = asyncHandler(async (req, res) => {
+  res.json(await playerService.listProgress(req.user.id, req.query));
+});
 
-export function getOne(req, res) {
+export const getOne = asyncHandler(async (req, res) => {
   res.json(
-    playerService.getProgress(
+    await playerService.getProgress(
       req.user.id,
       req.params.titleId,
       req.query.episodeId,
     ),
   );
-}
+});
 
-export function save(req, res) {
-  res.json(playerService.saveProgress(req.user.id, req.body));
-}
+export const save = asyncHandler(async (req, res) => {
+  res.json(await playerService.saveProgress(req.user.id, req.body));
+});
 
-export function remove(req, res) {
-  res.json(playerService.deleteProgress(req.user.id, req.params.titleId));
-}
+export const remove = asyncHandler(async (req, res) => {
+  res.json(await playerService.deleteProgress(req.user.id, req.params.titleId));
+});

@@ -13,17 +13,17 @@ export const login = asyncHandler(async (req, res) => {
   res.json(data);
 });
 
-export function forgotPassword(req, res) {
-  res.json(authService.forgotPassword(req.body));
-}
+export const forgotPassword = asyncHandler(async (req, res) => {
+  res.json(await authService.forgotPassword(req.body));
+});
 
 export const resetPassword = asyncHandler(async (req, res) => {
   res.json(await authService.resetPassword(req.body));
 });
 
-export function me(req, res) {
-  res.json(authService.me(req.user.id));
-}
+export const me = asyncHandler(async (req, res) => {
+  res.json(await authService.me(req.user.id));
+});
 
 export function logout(_req, res) {
   res.status(204).end();
