@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.db
+*.db-shm
+*.db-wal
+.env
+.DS_Store
+client/.nyc_output/
+client/coverage/
+client/cypress/screenshots/
+client/cypress/videos/
+client/cypress/downloads/
+
+# This workspace contains its own client app (root .gitignore ignores client/)
+!client/
