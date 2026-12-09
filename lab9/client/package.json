@@ -1,0 +1,32 @@
+{
+  "name": "dyvylo-lab9-client",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cypress:open": "cypress open --component",
+    "test": "npm run test:component",
+    "test:component": "cypress run --component",
+    "test:e2e": "cypress run --e2e",
+    "test:e2e:open": "cypress open --e2e",
+    "coverage": "rm -rf .nyc_output coverage && cypress run --component && node scripts/fix-coverage-maps.cjs && nyc report --reporter=html --reporter=text --reporter=lcov",
+    "coverage:check": "rm -rf .nyc_output coverage && cypress run --component && node scripts/fix-coverage-maps.cjs && nyc report --reporter=html --reporter=text --reporter=lcov && nyc check-coverage --lines 80 --statements 80 --functions 80 --branches 70"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "@cypress/code-coverage": "^4.1.3",
+    "@cypress/react": "^10.0.1",
+    "@vitejs/plugin-react": "^6.1.1",
+    "cypress": "^16.4.0",
+    "nyc": "^17.1.0",
+    "vite": "^8.3.0",
+    "vite-plugin-istanbul": "^9.0.1"
+  }
+}
