@@ -1,29 +1,39 @@
-# OS generated files
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
+# Dependencies
+node_modules/
+**/node_modules/
 
-# Reports, documents and drafts
-*.pages
-*.docx
+# Build and test output
+/dist/
+**/dist/
+coverage/
+**/coverage/
+.nyc_output/
+**/.nyc_output/
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS, editor and logs
+.DS_Store
+*.log
+*.local
+
+# Coursework folders should stay out of the production project
+/lab*/
+
+# Reports and generated documents
 *.doc
+*.docx
 *.pdf
+*.pages
 *report*
 *Report*
 *звіт*
 *Звіт*
 reports/
 Звіти/
-
-# Workspaces and dependencies
-node_modules/
-dist/
-dist-ssr/
-*.local
-client/
-lab1*
-lab2*
-lab3*
-.husky/

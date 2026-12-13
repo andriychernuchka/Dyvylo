@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
+import styles from './Modal.module.css';
 
 export function Modal({ isOpen, onClose, title, children }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        onClose?.();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -14,17 +15,17 @@ export function Modal({ isOpen, onClose, title, children }) {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose} data-testid="modal-backdrop">
+    <div className={styles.backdrop} onClick={onClose} data-testid="modal-backdrop">
       <div
-        className="modal-container"
+        className={styles.container}
         onClick={(e) => e.stopPropagation()}
         data-testid="modal-container"
       >
-        <div className="modal-header">
-          <h3 className="modal-title">{title}</h3>
+        <div className={styles.header}>
+          <h3 className={styles.title}>{title}</h3>
           <button
             type="button"
-            className="modal-close-btn"
+            className={styles.closeBtn}
             onClick={onClose}
             aria-label="Закрити"
             data-testid="modal-close"
@@ -32,7 +33,7 @@ export function Modal({ isOpen, onClose, title, children }) {
             ✕
           </button>
         </div>
-        <div className="modal-content">{children}</div>
+        <div className={styles.content}>{children}</div>
       </div>
     </div>
   );

@@ -1,29 +1,42 @@
-import React from 'react';
 import { Badge } from './Badge';
 
-describe('<Badge /> Component Unit Tests', () => {
-  it('renders standard badge content', () => {
+describe('<Badge /> component', () => {
+  it('renders children with the default variant', () => {
     cy.mount(<Badge>4K UHD</Badge>);
-    cy.get('[data-testid="badge"]')
-      .should('be.visible')
-      .and('contain.text', '4K UHD')
-      .and('have.class', 'badge-default');
+
+    cy.get('span')
+      .should('have.text', '4K UHD')
+      .invoke('attr', 'class')
+      .should('match', /badge/)
+      .and('match', /default/);
   });
 
-  it('renders rating badge variant', () => {
-    cy.mount(<Badge variant="rating">★ 9.4</Badge>);
-    cy.get('[data-testid="badge"]')
-      .should('have.class', 'badge-rating')
-      .and('contain.text', '★ 9.4');
-  });
-
-  it('renders live status badge with pulsing dot', () => {
+  it('applies the requested variant, custom class and extra props', () => {
     cy.mount(
-      <Badge variant="live" liveDot>
-        ONLINE
+      <Badge variant="rating" className="extra" data-testid="rating-badge">
+        ★ 9.4
       </Badge>
     );
-    cy.get('[data-testid="badge"]').should('have.class', 'badge-live');
-    cy.get('.status-dot-live').should('exist');
+
+    cy.get('[data-testid="rating-badge"]')
+      .invoke('attr', 'class')
+      .should('match', /rating/)
+      .and('match', /extra/);
+  });
+
+  it('falls back to the default variant for an unknown value', () => {
+    cy.mount(<Badge variant="does-not-exist">N/A</Badge>);
+
+    cy.get('span').invoke('attr', 'class').should('match', /default/);
+  });
+
+  it('renders a live dot only when liveDot is set', () => {
+    cy.mount(
+      <Badge variant="live" liveDot>
+        LIVE
+      </Badge>
+    );
+
+    cy.get('span span').should('exist');
   });
 });

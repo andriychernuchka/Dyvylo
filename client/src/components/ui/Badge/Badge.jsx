@@ -1,3 +1,5 @@
+import styles from './Badge.module.css';
+
 export function Badge({
   children,
   variant = 'default',
@@ -5,11 +7,11 @@ export function Badge({
   className = '',
   ...props
 }) {
-  const classNames = ['badge', `badge-${variant}`, className].filter(Boolean).join(' ');
+  const variantClass = styles[variant] || styles.default;
 
   return (
-    <span className={classNames} data-testid="badge" {...props}>
-      {liveDot && <span className="status-dot status-dot-live" />}
+    <span className={`${styles.badge} ${variantClass} ${className}`.trim()} {...props}>
+      {liveDot && <span className={styles.liveDot} />}
       {children}
     </span>
   );

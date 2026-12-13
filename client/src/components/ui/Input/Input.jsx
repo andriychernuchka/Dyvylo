@@ -1,3 +1,5 @@
+import styles from './Input.module.css';
+
 export function Input({
   label,
   error,
@@ -10,23 +12,24 @@ export function Input({
   const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
   return (
-    <div className={`input-group ${error ? 'has-error' : ''} ${className}`}>
+    <div
+      className={`${styles.inputGroup} ${error ? styles.hasError : ''} ${className}`.trim()}
+    >
       {label && (
-        <label htmlFor={inputId} className="input-label">
+        <label htmlFor={inputId} className={styles.label}>
           {label}
         </label>
       )}
-      <div className="input-field-wrapper">
-        {icon && <span className="input-icon">{icon}</span>}
+      <div className={styles.wrapper}>
+        {icon && <span className={styles.icon}>{icon}</span>}
         <input
           id={inputId}
           type={type}
-          className={`input-field ${icon ? 'with-icon' : ''}`}
-          data-testid="input-field"
+          className={`${styles.input} ${icon ? styles.withIcon : ''}`.trim()}
           {...props}
         />
       </div>
-      {error && <span className="input-error-msg">{error}</span>}
+      {error && <span className={styles.errorMsg}>{error}</span>}
     </div>
   );
 }

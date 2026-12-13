@@ -1,5 +1,5 @@
 {
-  "name": "client",
+  "name": "@dyvylo/client",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -7,14 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "cypress:open": "cypress open",
+    "cypress:open": "cypress open --component",
+    "test": "npm run test:component",
     "test:component": "cypress run --component",
     "test:e2e": "cypress run --e2e",
-    "test": "npm run test:component"
+    "test:e2e:open": "cypress open --e2e",
+    "coverage": "rm -rf .nyc_output coverage && cypress run --component && node scripts/fix-coverage-maps.cjs && nyc report --reporter=html --reporter=text --reporter=lcov",
+    "coverage:check": "rm -rf .nyc_output coverage && cypress run --component && node scripts/fix-coverage-maps.cjs && nyc report --reporter=html --reporter=text --reporter=lcov && nyc check-coverage --lines 80 --statements 80 --functions 80 --branches 70"
   },
   "dependencies": {
     "react": "^19.2.8",
@@ -22,16 +21,12 @@
     "react-router-dom": "^7.18.4"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@cypress/code-coverage": "^4.1.3",
+    "@cypress/react": "^10.0.1",
     "@vitejs/plugin-react": "^6.1.1",
-    "cypress": "^16.1.1",
-    "eslint": "^9.39.5",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0",
-    "prettier": "^3.9.9",
-    "vite": "^8.3.0"
+    "cypress": "^16.4.0",
+    "nyc": "^17.1.0",
+    "vite": "^8.3.0",
+    "vite-plugin-istanbul": "^9.0.1"
   }
 }

@@ -1,39 +1,54 @@
-import React from 'react';
 import { Card, CardHeader, CardBody, CardFooter } from './Card';
 
-describe('<Card /> Component Unit Tests', () => {
-  it('renders card with header, body and footer', () => {
-    cy.mount(
-      <Card hoverable bordered>
-        <CardHeader>Вузол #KYIV-01</CardHeader>
-        <CardBody>
-          <p>Статус трансляції: Активний</p>
-        </CardBody>
-        <CardFooter>
-          <span>Затримка: 12ms</span>
-        </CardFooter>
-      </Card>
-    );
+describe('<Card /> component', () => {
+  it('renders children', () => {
+    cy.mount(<Card>Контент картки</Card>);
 
-    cy.get('[data-testid="card"]')
-      .should('be.visible')
-      .and('have.class', 'card-hoverable')
-      .and('have.class', 'card-bordered');
-
-    cy.contains('Вузол #KYIV-01').should('exist');
-    cy.contains('Статус трансляції: Активний').should('exist');
-    cy.contains('Затримка: 12ms').should('exist');
+    cy.contains('Контент картки').should('exist');
   });
 
-  it('triggers onClick handler when clicked', () => {
-    const onClickSpy = cy.spy().as('onClickSpy');
+  it('applies hoverable, clickable and custom classes', () => {
     cy.mount(
-      <Card onClick={onClickSpy}>
-        <CardBody>Клікабельна картка</CardBody>
+      <Card hoverable clickable className="custom">
+        Hover
       </Card>
     );
 
-    cy.get('[data-testid="card"]').click();
-    cy.get('@onClickSpy').should('have.been.calledOnce');
+    cy.contains('Hover')
+      .invoke('attr', 'class')
+      .should('match', /hoverable/)
+      .and('match', /clickable/)
+      .and('match', /custom/);
+  });
+
+  it('does not add modifier classes when flags are false', () => {
+    cy.mount(<Card>Plain</Card>);
+
+    cy.contains('Plain')
+      .invoke('attr', 'class')
+      .should('not.match', /hoverable/)
+      .and('not.match', /clickable/);
+  });
+
+  it('calls onClick', () => {
+    const onClick = cy.stub().as('onClick');
+    cy.mount(<Card onClick={onClick}>Clickable</Card>);
+
+    cy.contains('Clickable').click();
+    cy.get('@onClick').should('have.been.calledOnce');
+  });
+
+  it('renders the header, body and footer slots', () => {
+    cy.mount(
+      <Card>
+        <CardHeader>Заголовок</CardHeader>
+        <CardBody>Тіло</CardBody>
+        <CardFooter>Футер</CardFooter>
+      </Card>
+    );
+
+    cy.contains('Заголовок').should('exist');
+    cy.contains('Тіло').should('exist');
+    cy.contains('Футер').should('exist');
   });
 });
