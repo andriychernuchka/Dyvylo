@@ -35,5 +35,9 @@ export const config = {
     password: process.env.MYSQL_PASSWORD || "",
     database: process.env.MYSQL_DATABASE || "dyvylo",
     connectionLimit: Number(process.env.MYSQL_CONNECTION_LIMIT) || 10,
+    ...(process.env.MYSQL_SSL === "true" ||
+    (process.env.MYSQL_HOST || "").includes("tidbcloud.com")
+      ? { ssl: { minVersion: "TLSv1.2", rejectUnauthorized: true } }
+      : {}),
   },
 };
