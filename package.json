@@ -19,6 +19,7 @@
     "start": "npm run start --workspace server",
     "test": "npm run test:component --workspace client",
     "test:component": "npm run test:component --workspace client",
+    "test:server": "npm run test --workspace server",
     "test:e2e": "node scripts/e2e.js",
     "test:e2e:open": "node scripts/e2e.js --open",
     "coverage": "npm run coverage --workspace client",
